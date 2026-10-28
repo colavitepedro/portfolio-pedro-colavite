@@ -209,7 +209,7 @@ export default function Home() {
                     {project.stack.map((item) => <li key={item}>{item}</li>)}
                   </ul>
                   {project.href && <ExternalLink href={project.href}>Ver repositório</ExternalLink>}
-                  {project.detailsHref && <Link href={project.detailsHref}>Ver arquitetura e operação</Link>}
+                  {project.detailsHref && <Link href={project.detailsHref}>Ver estudo de arquitetura</Link>}
                 </div>
                 {project.featured && (
                   <div className="agent-map" aria-label="Fluxo de trabalho do projeto: agentes, ferramentas, tarefas e auditoria">
