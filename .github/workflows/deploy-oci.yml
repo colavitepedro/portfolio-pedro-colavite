@@ -102,7 +102,7 @@ jobs:
           docker logs "$container_name"
           echo "A imagem não respondeu HTTP 2xx na porta de smoke test."
           exit 1
-      - name: Empacotar imagem para transferência privada
+      - name: Empacotar imagem como artefato privado
         shell: bash
         run: |
           set -Eeuo pipefail
@@ -119,91 +119,58 @@ jobs:
   deploy:
     needs: build-image
     if: github.ref == 'refs/heads/main' && vars.OCI_DEPLOY_ON_PUSH == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, linux, ARM64, portfolio-deploy]
     timeout-minutes: 40
     environment:
       name: producao
-    permissions: {}
-    env:
-      OCI_HOST: ${{ vars.OCI_HOST }}
-      OCI_SSH_PORT: ${{ vars.OCI_SSH_PORT }}
-      OCI_USER: ${{ vars.OCI_USER }}
+    permissions:
+      actions: read
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: portfolio-image-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/image
-      - name: Validar destino e pacote
+      - name: Validar runner, daemon rootless e pacote
         shell: bash
         env:
           RELEASE_ID: ${{ needs.build-image.outputs.release_id }}
         run: |
           set -Eeuo pipefail
-          : "${OCI_HOST:?Configure a variável OCI_HOST}"
-          : "${OCI_SSH_PORT:?Configure a variável OCI_SSH_PORT}"
-          : "${OCI_USER:?Configure a variável OCI_USER}"
           : "${RELEASE_ID:?Identificador de release ausente}"
-          [[ "$OCI_HOST" =~ ^[A-Za-z0-9.-]+$ ]] || {
-            echo "OCI_HOST deve ser hostname ou IPv4, sem esquema ou porta."
-            exit 1
-          }
-          [[ "$OCI_USER" =~ ^[a-z_][a-z0-9_-]*$ ]] || {
-            echo "OCI_USER contém caracteres inválidos."
-            exit 1
-          }
-          [[ "$OCI_SSH_PORT" =~ ^[1-9][0-9]{0,4}$ ]] || {
-            echo "OCI_SSH_PORT precisa ser numérica."
-            exit 1
-          }
-          port_number=$((10#$OCI_SSH_PORT))
-          (( port_number >= 1 && port_number <= 65535 )) || {
-            echo "OCI_SSH_PORT precisa estar entre 1 e 65535."
-            exit 1
-          }
           [[ "$RELEASE_ID" =~ ^[0-9a-f]{40}-[0-9]+-[0-9]+$ ]] || {
             echo "Identificador de release inválido."
             exit 1
           }
           test -s "${RUNNER_TEMP}/image/portfolio-image.tar.gz"
-      - name: Transferir imagem pelo canal SSH restrito
+          [[ "$(id -un)" == "portfolio-deploy" ]] || {
+            echo "O runner precisa executar como portfolio-deploy."
+            exit 1
+          }
+          groups=" $(id -Gn) "
+          [[ "$groups" != *" docker "* && "$groups" != *" sudo "* ]] || {
+            echo "portfolio-deploy não pode pertencer a docker ou sudo."
+            exit 1
+          }
+          socket="unix:///run/user/$(id -u)/docker.sock"
+          rootless_ready=false
+          for attempt in {1..30}; do
+            security_options="$(/usr/bin/docker --host "$socket" info --format '{{json .SecurityOptions}}' 2>/dev/null || true)"
+            if [[ "${security_options,,}" == *rootless* ]]; then
+              rootless_ready=true
+              break
+            fi
+            sleep 2
+          done
+          [[ "$rootless_ready" == true ]] || {
+            echo "O daemon Docker rootless não ficou pronto."
+            exit 1
+          }
+      - name: Aplicar release no daemon rootless local
         shell: bash
         env:
-          OCI_SSH_PRIVATE_KEY: ${{ secrets.OCI_SSH_PRIVATE_KEY }}
-          OCI_KNOWN_HOSTS: ${{ secrets.OCI_KNOWN_HOSTS }}
           RELEASE_ID: ${{ needs.build-image.outputs.release_id }}
         run: |
           set -Eeuo pipefail
-          : "${OCI_SSH_PRIVATE_KEY:?Configure OCI_SSH_PRIVATE_KEY no ambiente producao}"
-          : "${OCI_KNOWN_HOSTS:?Configure OCI_KNOWN_HOSTS no ambiente producao}"
-
-          ssh_dir="${RUNNER_TEMP}/oci-deploy-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          install -d -m 700 "$ssh_dir"
-          trap 'rm -rf -- "$ssh_dir"' EXIT
-          printf '%s\n' "$OCI_SSH_PRIVATE_KEY" > "$ssh_dir/id_ed25519"
-          printf '%s\n' "$OCI_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
-          chmod 600 "$ssh_dir/id_ed25519" "$ssh_dir/known_hosts"
-
-          if [[ "$OCI_SSH_PORT" == "22" ]]; then
-            known_hosts_entry="$OCI_HOST"
-          else
-            known_hosts_entry="[$OCI_HOST]:$OCI_SSH_PORT"
-          fi
-          ssh-keygen -F "$known_hosts_entry" -f "$ssh_dir/known_hosts" >/dev/null || {
-            echo "A chave do host não está fixada em OCI_KNOWN_HOSTS."
-            exit 1
-          }
-
-          port_number=$((10#$OCI_SSH_PORT))
           cat "${RUNNER_TEMP}/image/portfolio-image.tar.gz" |
-            ssh -T \
-              -i "$ssh_dir/id_ed25519" \
-              -p "$port_number" \
-              -o BatchMode=yes \
-              -o IdentitiesOnly=yes \
-              -o StrictHostKeyChecking=yes \
-              -o UserKnownHostsFile="$ssh_dir/known_hosts" \
-              -o ConnectTimeout=15 \
-              -o ServerAliveInterval=10 \
-              -o ServerAliveCountMax=3 \
-              "${OCI_USER}@${OCI_HOST}" \
-              "deploy ${RELEASE_ID}"
+            PORTFOLIO_DEPLOY_COMMAND="deploy ${RELEASE_ID}" \
+              /usr/local/sbin/portfolio-receive-image

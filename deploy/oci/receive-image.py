@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Atualiza o container do portfólio via imagem Docker transferida por SSH."""
+"""Atualiza o container do portfólio usando artefato do runner self-hosted."""
 
 import fcntl
 import http.client
@@ -50,9 +50,9 @@ def require(condition: bool, message: str) -> None:
         raise DeployError(message)
 
 
-def parse_forced_command(command: str) -> str:
+def parse_deploy_command(command: str) -> str:
     match = re.fullmatch(r"deploy ([0-9a-f]{40}-[0-9]+-[0-9]+)", command)
-    require(match is not None, "comando SSH não permitido")
+    require(match is not None, "comando de deploy não permitido")
     release_id = match.group(1)
     require(RELEASE_PATTERN.fullmatch(release_id) is not None, "ID de release inválido")
     return release_id
@@ -473,8 +473,8 @@ def main() -> int:
     for signum in (signal.SIGALRM, signal.SIGTERM, signal.SIGHUP, signal.SIGINT):
         signal.signal(signum, signal_handler)
     try:
-        require(pwd.getpwuid(os.geteuid()).pw_name == "portfolio-deploy", "usuário SSH incorreto")
-        release_id = parse_forced_command(os.environ.get("SSH_ORIGINAL_COMMAND", ""))
+        require(pwd.getpwuid(os.geteuid()).pw_name == "portfolio-deploy", "usuário de deploy incorreto")
+        release_id = parse_deploy_command(os.environ.get("PORTFOLIO_DEPLOY_COMMAND", ""))
         handle_deploy(release_id)
         return 0
     except (DeployError, OSError, subprocess.SubprocessError) as error:
