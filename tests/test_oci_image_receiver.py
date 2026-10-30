@@ -14,14 +14,14 @@ SPEC.loader.exec_module(receiver)
 
 
 class ImageReceiverValidationTests(unittest.TestCase):
-    def test_parses_only_expected_release_command(self) -> None:
+    def test_parses_only_expected_deploy_command(self) -> None:
         release_id = "a" * 40 + "-123456-2"
-        self.assertEqual(receiver.parse_forced_command(f"deploy {release_id}"), release_id)
+        self.assertEqual(receiver.parse_deploy_command(f"deploy {release_id}"), release_id)
 
-    def test_rejects_shell_syntax_in_forced_command(self) -> None:
+    def test_rejects_shell_syntax_in_deploy_command(self) -> None:
         release_id = "a" * 40 + "-123456-2"
         with self.assertRaises(receiver.DeployError):
-            receiver.parse_forced_command(f"deploy {release_id};id")
+            receiver.parse_deploy_command(f"deploy {release_id};id")
 
     def test_local_image_reference_uses_only_validated_tag(self) -> None:
         release_id = "a" * 40 + "-123456-2"
