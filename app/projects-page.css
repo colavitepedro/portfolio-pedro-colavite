@@ -5,6 +5,8 @@
 .catalog-nav a:hover { color: var(--ink); }
 .catalog-nav a:first-child { color: var(--ink); font-size: 1.15rem; font-weight: 800; letter-spacing: -.08em; }
 .catalog-nav a:first-child span { color: var(--muted); }
+.catalog-nav-actions { display: flex; align-items: center; gap: clamp(14px, 3vw, 28px); }
+.catalog-nav-actions > a:first-child { font-size: .82rem; font-weight: 400; letter-spacing: 0; }
 .catalog-hero { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(220px, .75fr); gap: 64px; align-items: end; padding: clamp(48px, 7vw, 80px) 0 42px; animation: hero-enter .75s cubic-bezier(.2,.7,.2,1) both; }
 .catalog-kicker { margin: 0 0 16px; color: var(--muted); font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; }
 .catalog-hero h1 { max-width: 760px; margin: 0 0 18px; font-size: clamp(2.8rem, 5.2vw, 4.4rem); line-height: 1; letter-spacing: -.065em; font-weight: 680; }
@@ -34,6 +36,8 @@
 .catalog-item h2 a { text-decoration: none; }
 .catalog-item h2 a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .catalog-item p { max-width: 58ch; margin: 0; color: var(--muted); font-size: .82rem; line-height: 1.65; }
+.catalog-demo-link { display: inline-block; margin-top: 14px; font-size: .78rem; font-weight: 650; text-decoration-color: #85878d; text-underline-offset: 4px; }
+.catalog-demo-link:hover { text-decoration-color: var(--ink); }
 .catalog-empty { padding: 42px 24px; border: 1px dashed #57595f; text-align: center; }
 .catalog-empty h2 { margin: 0 0 8px; font-size: 1.2rem; }
 .catalog-empty p { margin: 0 0 20px; color: var(--muted); font-size: .86rem; }

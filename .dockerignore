@@ -1,0 +1,22 @@
+# Repositório e dependências locais
+.git
+.github
+node_modules
+
+# Saídas regeneráveis do Next.js e testes locais
+.next
+out
+coverage
+__pycache__
+*.py[cod]
+tests
+
+# Configuração local e credenciais
+.env*
+!.env.example
+*.pem
+*.key
+
+# Documentação não necessária para a imagem
+README.md
+docs

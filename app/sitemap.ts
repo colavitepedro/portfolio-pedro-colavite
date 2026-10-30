@@ -9,6 +9,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "", priority: 1 },
     { path: "/projetos", priority: 0.8 },
     { path: "/projetos/hermes", priority: 0.8 },
+    { path: "/en", priority: 0.9 },
+    { path: "/en/projects", priority: 0.8 },
+    { path: "/en/projects/hermes", priority: 0.8 },
   ].map(({ path, priority }) => ({
     url: `${base}${path}`,
     lastModified: new Date(),
