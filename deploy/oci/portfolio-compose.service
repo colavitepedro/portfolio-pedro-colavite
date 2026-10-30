@@ -1,0 +1,16 @@
+[Unit]
+Description=Portfólio em Docker rootless via Compose
+Requires=docker.service
+After=docker.service
+PartOf=docker.service
+ConditionPathExists=/srv/portfolio-pedro/current.env
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/etc/portfolio-pedro
+EnvironmentFile=/srv/portfolio-pedro/current.env
+ExecStart=/usr/bin/docker --host unix:///run/user/%U/docker.sock compose --project-name portfolio-pedro --file /etc/portfolio-pedro/compose.yaml up -d --no-build
+
+[Install]
+WantedBy=default.target
