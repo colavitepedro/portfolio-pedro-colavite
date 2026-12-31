@@ -1,6 +1,6 @@
 # Deploy automático e isolado na Oracle Cloud
 
-**Estado:** nenhum comando foi executado na VM Oracle e nenhum container foi iniciado nela. Build e preview temporários foram executados em um ambiente separado; isso não representa deploy na Oracle. O workflow automático continua desativado e o GitHub permanece privado.
+**Estado:** nenhum comando foi executado na VM Oracle e nenhum container foi iniciado nela. Build e preview temporários foram executados em um ambiente separado; isso não representa deploy na Oracle. O workflow automático continua desativado.
 
 ## Arquitetura
 

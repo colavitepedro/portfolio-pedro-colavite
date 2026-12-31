@@ -52,7 +52,7 @@ O estudo não afirma autoria do framework, não descreve configuração privada 
 
 O projeto inclui metadados Open Graph e Twitter, `robots.txt` e sitemap. Configure `NEXT_PUBLIC_SITE_URL` com o endereço final do site antes da publicação para habilitar canonical, sitemap e host corretos. O `next.config.ts` prepara a saída `standalone` e cabeçalhos HTTP de segurança.
 
-O repositório permanece privado; a aplicação poderá ser pública no domínio da Oracle. O workflow [`deploy-oci.yml`](.github/workflows/deploy-oci.yml) e o setup de [`docs/deploy-oracle.md`](docs/deploy-oracle.md) estão preparados, mas o deploy automático fica desativado até configurar acesso de rede, variáveis e secrets. A VM Oracle não foi acessada nem alterada; os containers usados para preview são temporários e independentes dessa VM.
+O workflow [`deploy-oci.yml`](.github/workflows/deploy-oci.yml) e o setup de [`docs/deploy-oracle.md`](docs/deploy-oracle.md) estão preparados, mas o deploy automático fica desativado até configurar acesso de rede, variáveis e secrets. A VM Oracle não foi acessada nem alterada; os containers usados para preview são temporários e independentes dessa VM.
 
 ## Créditos de imagem
 
